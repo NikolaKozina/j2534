@@ -1797,6 +1797,12 @@ int32_t PassThruIoctl(const unsigned long ChannelID, const unsigned long ioctlID
 
 		r = LIBUSB_SUCCESS;
 	}
+  if (ioctlID == J2534_CLEAR_MSG_FILTERS)
+  {
+    if (write_log)
+      writelog("[CLEAR_MSG_FILTERS]: NOT SUPPORTED\n");
+    r = LIBUSB_SUCCESS;
+  }
 
 	EXIT_IOCTL:
 	if (write_log)
