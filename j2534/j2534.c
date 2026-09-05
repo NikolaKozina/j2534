@@ -1039,9 +1039,12 @@ int32_t PassThruReadMsgs(const unsigned long ChannelID, PASSTHRU_MSG *pMsg,
 
 							if (channel_id == CAN || channel_id == ISO15765)	// CAN message
 							{
+								uint32_t data_offset = 4;
+								if (channel_id == ISO15765 && msgBuf->DataSize)
+									data_offset += 4;	// Skip repeated CAN ID on continuation fragments
 								msgBuf->Timestamp = parse_ts(data + pos);
-								datacopy(msgBuf, data, 4, pos, (data[len] - 1));
-								dataSize = msgBuf->DataSize + (data[len] - 5);
+								datacopy(msgBuf, data, data_offset, pos, (data[len] - 1));
+								dataSize = msgBuf->DataSize + (data[len] - 1 - data_offset);
 								msgBuf->DataSize = dataSize;
 								msgBuf->ExtraDataIndex = dataSize;
 							}
@@ -1103,8 +1106,11 @@ int32_t PassThruReadMsgs(const unsigned long ChannelID, PASSTHRU_MSG *pMsg,
 							msgBuf->Timestamp = parse_ts(data + pos);
 							if (channel_id == CAN || channel_id == ISO15765)	// CAN message
 							{
-								datacopy(msgBuf, data, 4, pos, (data[len] - 1));
-								dataSize = msgBuf->DataSize + (data[len] - 5);
+								uint32_t data_offset = 4;
+								if (channel_id == ISO15765 && msgBuf->DataSize)
+									data_offset += 4;	// Skip repeated CAN ID on continuation fragments
+								datacopy(msgBuf, data, data_offset, pos, (data[len] - 1));
+								dataSize = msgBuf->DataSize + (data[len] - 1 - data_offset);
 								msgBuf->DataSize = dataSize;
 								msgBuf->ExtraDataIndex = dataSize;
 								msgBuf->RxStatus = 0;	// RX Indication
